@@ -1,21 +1,43 @@
 {
   "manifestVersion": 2,
   "execution": "trusted-worker",
-  "id": "pstack-orca",
-  "name": "pstack skills (community port)",
-  "version": "0.2.3",
-  "description": "Community port of pstack, Lauren Tan's skill pack for rigorous agent work, with five skills by Matt Pocock. Installs the skills for Claude Code, Codex, Antigravity, Cursor and Grok, and routes delegated work to Orca workers.",
-  "author": { "name": "Tauri-EPO", "url": "https://github.com/Tauri-EPO" },
-  "repository": "https://github.com/Tauri-EPO/pstack-orca",
+  "id": "pstack-orca-sync",
+  "name": "pstack for Orca (Upstream Sync)",
+  "version": "0.1.0",
+  "description": "Independently maintained community build of pstack by Lauren Tan, with validated upstream updates. Installs skills for Claude Code, Codex, Antigravity, Cursor, and Grok.",
+  "author": {
+    "name": "yohaneowo",
+    "url": "https://github.com/yohaneowo"
+  },
+  "repository": "https://github.com/yohaneowo/pstack-orca-sync",
   "license": "MIT",
-  "engines": { "orca": ">=1.4.246" },
+  "engines": {
+    "orca": ">=1.4.248"
+  },
   "pluginApi": 1,
   "main": "main.mjs",
   "contributes": {
     "commands": [
-      { "id": "pstack.install", "title": "pstack: Install or update skills for my agents" },
-      { "id": "pstack.status", "title": "pstack: Show where skills are installed" },
-      { "id": "pstack.uninstall", "title": "pstack: Remove skills from my agents" }
+      {
+        "id": "pstack-sync.install",
+        "title": "pstack Sync: Install or update skills for my agents"
+      },
+      {
+        "id": "pstack-sync.status",
+        "title": "pstack Sync: Show where skills are installed"
+      },
+      {
+        "id": "pstack-sync.uninstall",
+        "title": "pstack Sync: Remove skills from my agents"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "pstack-sync-version",
+        "text": "pstack Sync",
+        "icon": "package",
+        "command": "pstack-sync.status"
+      }
     ]
   }
 }

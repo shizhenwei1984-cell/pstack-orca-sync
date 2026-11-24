@@ -4,7 +4,7 @@ A skill folder or link the installer did not create is never replaced, changed o
 
 ## Sub-features
 
-- A folder without the `.pstack-orca.json` marker is skipped. The summary names it: `kept your own <skill>`.
+- A folder without the `.pstack-orca-sync.json` marker is skipped. The summary names it: `kept your own <skill>`.
 - A link or junction is skipped whether its target exists, is missing, or is itself a pstack stub.
 - Uninstall leaves all of these in place.
 - An agent whose skills path is a file, not a folder, gets nothing: `<path> is not a folder, nothing placed`.

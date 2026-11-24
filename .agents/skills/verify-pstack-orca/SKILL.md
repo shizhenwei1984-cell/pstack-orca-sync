@@ -46,9 +46,9 @@ node scripts/build-tree.mjs <cursor/plugins checkout> <mattpocock/skills checkou
 | Uninstall | `node scripts/place.mjs uninstall --home <home>` |
 | Machine-readable result | add `--json` to any of the three |
 | Put a skill of the user's own in the way | `node HOME_SH link <home> <agent> <skill>` (a junction), or create `<home>/<agent skills folder>/<skill>/SKILL.md` by hand |
-| Plugin command in a running Orca | `orca plugin dev request local.pstack-orca <install or status or uninstall> --data "{\"dryRun\":true}" --json` |
+| Plugin command in a running Orca | `orca plugin dev request local.pstack-orca-sync <install or status or uninstall> --data "{\"dryRun\":true}" --json` |
 
-Agent skills folders under a home: `.claude/skills`, `.agents/skills` (Codex), `.gemini/config/skills` (Antigravity), `.cursor/skills`, `.grok/skills`. The full copy lives in `<home>/.pstack-orca`.
+Agent skills folders under a home: `.claude/skills`, `.agents/skills` (Codex), `.gemini/config/skills` (Antigravity), `.cursor/skills`, `.grok/skills`. The full copy lives in `<home>/.pstack-orca-sync`.
 
 The feature map in [features/README.md](features/README.md) says, per feature, how to reach it and what end state proves it.
 

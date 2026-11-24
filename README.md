@@ -1,48 +1,37 @@
-# pstack skills for Orca (community port)
+# pstack for Orca (Upstream Sync)
 
-[pstack](https://github.com/cursor/plugins/tree/main/pstack) is Lauren Tan's skill pack for rigorous agent work, written for Cursor. This plugin installs it for the agents you run in [Orca](https://github.com/stablyai/orca): Claude Code, Codex, Antigravity, Cursor and Grok. See [NOTICE.md](./NOTICE.md) for what is and is not changed.
-
-Five skills by [Matt Pocock](https://github.com/mattpocock/skills) come with it, unchanged: `grilling` (interview before building), `diagnosing-bugs`, `writing-for-agents`, `research` and `wizard`. pstack has no equivalent for them. `deslop`, which pstack runs on the diff before each commit, comes from Cursor's `cursor-team-kit`, unchanged.
-
-The five by Matt Pocock were picked after checking current vendor guidance and measured studies; his spec, ticket, TDD and review flow is left out because pstack covers that ground differently.
-
-## What it does
-
-- Skills are the same text as pstack. One file, [`adapter/orca.md`](./adapter/orca.md), maps the Cursor names in them to Orca.
-- Work that a subagent hands back (code, review, judging) runs as an Orca worker through Orca's bundled `orchestration` skill, so a review panel can seat a different agent in each chair. Searching and reading stays with the agent you are talking to.
-- Steps that need a Cursor-only feature, such as Automations or Bugbot, are skipped with one line.
+An independently maintained community build of Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack), based on [Tauri-EPO's Orca port](https://github.com/Tauri-EPO/pstack-orca). It installs pstack for Claude Code, Codex, Antigravity, Cursor, and Grok. Code, review, and judging can run as Orca workers. See [NOTICE.md](NOTICE.md) for attribution and [tree/VERSION](tree/VERSION) for the exact upstream revisions.
 
 ## Install
 
-```text
-orca plugin install Tauri-EPO/pstack-orca
+Install **pstack for Orca (Upstream Sync)** from Orca's community directory, or run:
+
+```powershell
+orca plugin install yohaneowo/pstack-orca-sync
 ```
 
-Orca asks you to approve it, because the plugin runs code. Then run **pstack: Install or update skills for my agents** from the command palette.
+The installer runs as a trusted worker, so Orca shows an access review. Once approved, run **pstack Sync: Install or update skills for my agents** from the command palette. Once enabled, Orca plugin updates also refresh a previously installed bundle automatically. The status bar shows the installed pstack version. In a new agent session, explicitly invoke `setup-pstack` to configure models, then `poteto-mode` for a task.
 
-That copies pstack to `~/.pstack-orca` and writes one small stub per skill into each agent's skills folder. It only touches agents whose home folder exists and never overwrites a skill folder or link it did not create. **pstack: Remove skills from my agents** removes only the files it wrote and keeps `~/.pstack-orca/pstack-models.md`, your model choices.
+The installer stores this build in `~/.pstack-orca-sync` and adds entries to the skill directories of agents already set up on the machine. It preserves existing skill folders created by another installer or by you. To switch from the Tauri-EPO port, run its **pstack: Remove skills from my agents** command first. This build's remove command only removes entries it created.
 
-Then, in any agent, run `setup-pstack` once and use `poteto-mode` for work that needs rigor.
+## Upstream releases
 
-`node scripts/doctor.mjs --home <your home folder>` checks an install without writing anything: it counts each agent's stubs and exits non-zero when one is broken or older than the installed copy.
+[GitHub Actions](https://github.com/yohaneowo/pstack-orca-sync/actions/workflows/sync-upstream.yml) checks Cursor's pstack source every hour. When its commit changes, the workflow rebuilds the bundled skills, checks the generated tree and Orca manifest, and tests the installer in an isolated home directory. Passing updates increment this plugin's patch version and push a new tag. A failed check leaves the published tag intact. You can run the same check manually from the Actions tab.
 
-## Limits
+This plugin's version tracks its releases. The pstack version itself lives in [tree/VERSION](tree/VERSION). The five Matt Pocock skills stay at the recorded revision until changed intentionally. GitHub scheduling and the Orca directory can add a delay before an update is available.
 
-- Orca has no read-only worker. A judge is told not to edit, and the coordinator checks `git status` afterward.
-- An Orca worker ends the coordinator's turn, so `arena`, `swarm` and `interrogate` run across several turns.
-- Tested on Windows only, with Claude Code coordinating and Codex and Antigravity as workers. Not yet tested on macOS or Linux, with Cursor or Grok, or for `setup-pstack` and `poteto-mode`.
-- Skills are manual: type the name. In Codex and Antigravity they do not show in the automatic skill list.
+## Compatibility
 
-## Updating from the sources
+The [Orca adapter](adapter/orca.md) maps Cursor-specific names to Orca operations. Orca workers can span multiple turns, and some Cursor-only steps may be skipped. Release checks verify the bundle and installation. Actual workflows also depend on the agent, available models, and project.
 
-```text
-git clone -c core.autocrlf=false https://github.com/cursor/plugins
-git clone -c core.autocrlf=false https://github.com/mattpocock/skills
-node scripts/build-tree.mjs <cursor/plugins checkout> <mattpocock/skills checkout>
+## Rebuild locally
+
+Use checkouts of `cursor/plugins` and `mattpocock/skills` at the commits you want to package.
+
+```powershell
+node scripts/build-tree.mjs ../cursor-plugins ../mattpocock-skills
+node scripts/build-tree.mjs ../cursor-plugins ../mattpocock-skills --check
+orca plugin validate . --json
 ```
 
-The build fails when a skill uses a Cursor name the adapter has no row for.
-
-## Checking a change
-
-`.agents/skills/verify-pstack-orca/` is a skill for agents working on this repository. It drives the installer in a scratch home folder and says what proves each feature. Start at its `SKILL.md`.
+See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md) for licensing and upstream authorship.

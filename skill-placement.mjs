@@ -1,11 +1,11 @@
 // Places pstack on this machine: one full copy in the pstack home, and one stub per skill in each agent's skills folder.
-import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, rmdirSync, statSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, rmdirSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const TREE = join(dirname(fileURLToPath(import.meta.url)), 'tree')
-const MARKER = '.pstack-orca.json'
+const MARKER = '.pstack-orca-sync.json'
 const MODELS_FILE = 'pstack-models.md'
 const CODEX_POLICY = join('agents', 'openai.yaml')
 
@@ -21,7 +21,7 @@ export function agentRoots(home = homedir()) {
 }
 
 export function pstackHome(home = homedir()) {
-  return join(resolve(home), '.pstack-orca')
+  return join(resolve(home), '.pstack-orca-sync')
 }
 
 const forward = (path) => path.split('\\').join('/')
@@ -80,6 +80,7 @@ export function install({ home = homedir(), tree = TREE, dryRun = false } = {}) 
     mkdirSync(target, { recursive: true })
     // Why entry by entry: the user's model choices live beside these and must survive a copy that fails halfway.
     for (const name of readdirSync(tree)) {
+      if (name === 'VERSION') continue
       rmSync(join(target, name), { recursive: true, force: true })
       cpSync(join(tree, name), join(target, name), { recursive: true })
     }
@@ -93,6 +94,12 @@ export function install({ home = homedir(), tree = TREE, dryRun = false } = {}) 
     if (entryKind(root) !== 'none' && !isFolder(root)) {
       agents.push({ agent, root, status: 'blocked', placed: 0, skipped: [] })
       continue
+    }
+    if (!dryRun && isFolder(root)) {
+      for (const name of readdirSync(root)) {
+        const dir = join(root, name)
+        if (!skills.includes(name) && isOurs(dir)) removeStub(dir)
+      }
     }
     const skipped = []
     let placed = 0
@@ -120,7 +127,25 @@ export function install({ home = homedir(), tree = TREE, dryRun = false } = {}) 
     }
     agents.push({ agent, root, status: 'ok', placed, skipped })
   }
+  if (!dryRun) {
+    const pendingVersion = join(target, 'VERSION.next')
+    cpSync(join(tree, 'VERSION'), pendingVersion)
+    renameSync(pendingVersion, join(target, 'VERSION'))
+  }
   return { home: target, version, dryRun, agents }
+}
+
+export function refreshInstalled({ home = homedir(), tree = TREE } = {}) {
+  const installed = join(pstackHome(home), 'VERSION')
+  if (entryKind(installed) !== 'file') return null
+  if (readFileSync(installed).equals(readFileSync(join(tree, 'VERSION')))) return null
+  return install({ home, tree })
+}
+
+function removeStub(dir) {
+  for (const file of ['SKILL.md', MARKER, CODEX_POLICY]) rmSync(join(dir, file), { force: true })
+  removeIfEmpty(join(dir, 'agents'))
+  removeIfEmpty(dir)
 }
 
 export function uninstall({ home = homedir(), tree = TREE, dryRun = false } = {}) {
@@ -134,9 +159,7 @@ export function uninstall({ home = homedir(), tree = TREE, dryRun = false } = {}
       removed += 1
       if (dryRun) continue
       // Why file by file: a note the user added inside a stub folder is theirs, so the folder stays if it is not empty.
-      for (const file of ['SKILL.md', MARKER, CODEX_POLICY]) rmSync(join(dir, file), { force: true })
-      removeIfEmpty(join(dir, 'agents'))
-      removeIfEmpty(dir)
+      removeStub(dir)
     }
     if (!dryRun) {
       removeIfEmpty(root)

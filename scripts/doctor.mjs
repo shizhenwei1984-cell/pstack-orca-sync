@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path'
 import { agentRoots, pstackHome } from '../skill-placement.mjs'
 
 const USAGE = 'Usage: node scripts/doctor.mjs --home <dir>'
-const MARKER = '.pstack-orca.json'
+const MARKER = '.pstack-orca-sync.json'
 const SHOWN = 5
 
 // Why 2: exit code 1 means a broken or stale stub.
