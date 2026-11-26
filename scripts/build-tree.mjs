@@ -34,6 +34,7 @@ const ADAPTER_SOURCE = join(ROOT, "adapter", "orca.md");
 const ENHANCEMENTS = "docs/harness/enhancements.md";
 const ENHANCEMENTS_SOURCE = join(ROOT, "adapter", "enhancements.md");
 const POTETO_OVERLAY_DIR = join(ROOT, "adapter", "poteto-mode");
+const REWRITES_SOURCE = join(ROOT, "adapter", "rewrites.json");
 const GUIDE = "docs/guide";
 const GITHUB = "https://github.com/cursor/plugins";
 const LINK = /\]\(([^)\s]+)\)/g;
@@ -167,6 +168,22 @@ function render() {
       return `](${GITHUB}/${kind}/main/pstack/${target}${href.slice(href.search(/[#?]|$/))})`;
     });
     files.set(path, Buffer.from(text));
+  }
+  if (existsSync(REWRITES_SOURCE)) {
+    const rewrites = JSON.parse(readFileSync(REWRITES_SOURCE, "utf8"));
+    for (const { file, find, replace } of rewrites) {
+      if (!files.has(file)) {
+        console.log(`FAIL rewrite target ${file} is not in the tree`);
+        process.exit(1);
+      }
+      const text = files.get(file).toString("utf8");
+      const matches = text.split(find).length - 1;
+      if (matches !== 1) {
+        console.log(`FAIL rewrite in ${file} expected 1 match, found ${matches}: ${find.slice(0, 80)}`);
+        process.exit(1);
+      }
+      files.set(file, Buffer.from(text.replace(find, replace)));
+    }
   }
   const version = JSON.parse(readFileSync(join(PSTACK, "plugin.json"), "utf8")).version;
   const head = (repo) => execFileSync("git", ["-C", repo, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();

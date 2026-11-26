@@ -92,3 +92,18 @@ test('fork model defaults and policy invariants are present', () => {
     assert.ok(enhancements.includes(phrase), `adapter/enhancements.md missing: ${phrase}`)
   }
 })
+
+test('every build-time rewrite in adapter/rewrites.json is applied to tree/', () => {
+  const rewrites = JSON.parse(readFileSync(join(ROOT, 'adapter', 'rewrites.json'), 'utf8'))
+  assert.ok(Array.isArray(rewrites) && rewrites.length >= 14, 'expected strong-binding rewrites')
+  for (const [index, entry] of rewrites.entries()) {
+    assert.ok(entry.file && entry.find && entry.replace, `rewrite #${index + 1} missing required fields`)
+    const target = join(ROOT, 'tree', entry.file)
+    assert.ok(existsSync(target), `missing rewrite target tree/${entry.file}`)
+    const text = readFileSync(target, 'utf8')
+    assert.ok(text.includes(entry.replace), `rewrite #${index + 1} (${entry.file}) not applied in tree/`)
+    if (!entry.replace.includes(entry.find)) {
+      assert.ok(!text.includes(entry.find), `rewrite #${index + 1} (${entry.file}) still has unreplaced find text`)
+    }
+  }
+})

@@ -14,7 +14,7 @@ If the scope is ambiguous, state your interpretation and explore. The user can r
 
 ## 1. Explain
 
-Spawn one Task subagent with `subagent_type: generalPurpose` and `readonly: true` that explores and explains in one pass. Give it the user's question and this brief:
+Delegate read-only codebase evidence collection to the `explore` role (falling back to `generalPurpose` when `explore` is absent) with `--worktree current` and read-only instructions. When the question spans multiple services or cross-cutting boundaries, fan out parallel `explore` slices and synthesize in the calling thread per `docs/harness/enhancements.md`. Give each explorer the user's question and this brief (keeping final synthesis and judgment in the calling thread):
 
 > You are writing an architectural explanation for a senior engineer. Explore the codebase and write an explanation that a senior engineer unfamiliar with this area could read and walk away with a solid mental model. They should understand the architecture well enough to start working in it confidently. You have read-only access to the codebase.
 

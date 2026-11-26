@@ -1,0 +1,86 @@
+[
+  {
+    "file": "skills/poteto-mode/SKILL.md",
+    "rationale": "Enforce Observed-Red TDD and delegate-external-docs (prose role + controller-owned Git delivery) right in Non-negotiables.",
+    "find": "## Non-negotiables\n\nThe Principles section below grounds every trigger.",
+    "replace": "## Non-negotiables\n\n- **Observed-Red TDD (`docs/harness/enhancements.md`).** Before editing implementation code, persist a failing regression test in the project suite (or runnable regression script), observe Red on the unchanged code, implement Green, retain the test, and require test path, commands, and Red/Green output in every code-writing worker handback.\n- **External prose (`prose`) vs. Git delivery.** When `delegate-external-docs: true` is set in the active model file, delegate drafts and revisions of external human-facing prose (PR descriptions, issues/comments, README, docs, QA findings) to the `prose` role (fallback `judgment and prose`) and apply Recipient Review. Commit messages, `git commit`, and `git push` always stay with the coordinator.\n\nThe Principles section below grounds every trigger."
+  },
+  {
+    "file": "skills/poteto-mode/SKILL.md",
+    "rationale": "Strongly bind split judgment/prose, explore, generalPurpose, fixed comment-review, e2e, and verification roles in Subagents.",
+    "find": "Each code playbook reads its own line (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`), prose and judgment read `judgment and prose`, and trivial mechanical edits read `swarm workers`.",
+    "replace": "Each code playbook reads its own line (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`); judgment and review decisions read `judgment` (fallback `judgment and prose`); external human-facing prose reads `prose` (fallback `judgment and prose`; mandatory when `delegate-external-docs: true`); read-only evidence collection reads `explore`; unassigned `generalPurpose` delegates read `generalPurpose`; `comment-sicko` reads fixed `comment-review`; E2E testing and acceptance read `e2e`; non-E2E independent verification reads `verification`; and trivial mechanical edits read `swarm workers`."
+  },
+  {
+    "file": "skills/poteto-mode/SKILL.md",
+    "rationale": "Route E2E verification to e2e and general verification to verification before falling back to swarm workers.",
+    "find": "Verification always runs on the `swarm workers` model, `claude-opus-5-5-high-fast` by default.",
+    "replace": "Dedicated E2E testing and E2E acceptance run on a fresh `e2e` worker (falling back to `verification`, then `swarm workers`). Non-E2E independent verification runs on a fresh `verification` worker (falling back to `swarm workers`, `claude-opus-5-5-high-fast` by default)."
+  },
+  {
+    "file": "skills/poteto-mode/worker.md",
+    "rationale": "Require Observed-Red TDD and regression test retention for every delegated worker.",
+    "find": "- If you start an agent, the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of the folder that holds this file.\n- The bar in your kickoff is the whole bar.",
+    "replace": "- If you start an agent, the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of the folder that holds this file.\n- Before editing implementation code, follow Observed-Red TDD (`docs/harness/enhancements.md`): persist the regression test in the suite first, observe Red on the unchanged code, implement Green, retain the test, and return the test path, commands, and observed Red/Green output.\n- The bar in your kickoff is the whole bar."
+  },
+  {
+    "file": "skills/poteto-mode/playbooks/feature.md",
+    "rationale": "Bind Feature tracing to explore and verification to fresh e2e/verification delegates.",
+    "find": "1. Trace the affected subsystem.",
+    "replace": "1. Trace the affected subsystem. Delegate read-only source, log, trace, and commit evidence collection to the `explore` worker when configured, then synthesize and own the design in the calling thread."
+  },
+  {
+    "file": "skills/poteto-mode/playbooks/feature.md",
+    "rationale": "Bind Feature verification to e2e (for E2E acceptance) and verification (for independent checks).",
+    "find": "5. Verify on the matching surface. \"Inconclusive\" or wrong-surface is not a pass. Flag it.",
+    "replace": "5. Verify on the matching surface. \"Inconclusive\" or wrong-surface is not a pass. Flag it. When E2E acceptance applies and `e2e` is configured, hand off the finished revision, scenarios, and pass criteria to a fresh `e2e` worker; for non-E2E independent verification, use a fresh `verification` worker (falling back to `swarm workers`)."
+  },
+  {
+    "file": "skills/poteto-mode/playbooks/bug-fix.md",
+    "rationale": "Bind Bug fix investigation to explore and implementation to bug-fix.",
+    "find": "**You own this task. Plan, review, verify.** Delegate investigation and the fix to subagents, stay in the lead.",
+    "replace": "**You own this task. Plan, review, verify.** Delegate read-only source, log, trace, and commit investigation to the `explore` worker when configured, delegate implementation to the `bug-fix` worker, and evaluate evidence in the calling thread."
+  },
+  {
+    "file": "skills/poteto-mode/playbooks/bug-fix.md",
+    "rationale": "Bind Bug fix verification to fresh e2e/verification delegates and require Observed-Red TDD.",
+    "find": "4. Verify on the same surface. The original repro now passes. \"Inconclusive\" or wrong-surface is not a pass. Flag it. Unit tests show branch behavior, not bug absence.\n5. Stage the commits so the failing repro lands before the fix in git history. See the **tdd** skill for the failing-test-first cadence when the bug has a cheap local test path. Skip it when the test would be expensive, integration-heavy, or unclear.",
+    "replace": "4. Verify on the same surface. The original repro now passes. \"Inconclusive\" or wrong-surface is not a pass. Flag it. Unit tests show branch behavior, not bug absence. When E2E acceptance applies and `e2e` is configured, hand off verification to a fresh `e2e` worker; for non-E2E independent verification, use a fresh `verification` worker (falling back to `swarm workers`).\n5. Stage the commits so the failing repro lands before the fix in git history. Apply Observed-Red TDD (`docs/harness/enhancements.md`) and the **tdd** skill before the first implementation edit, including fixes exercised only by integration tests, and retain the regression test in the suite."
+  },
+  {
+    "file": "skills/poteto-mode/playbooks/investigation.md",
+    "rationale": "Bind Investigation evidence collection to explore and contested recommendations to interrogate.",
+    "find": "1. Trace the code the question is about. For motivation questions, also route through the **why** skill.",
+    "replace": "1. Trace the code the question is about. Delegate read-only source, log, trace, commit, and PR evidence collection to the `explore` worker when configured, keeping explanation and final judgment in the calling thread. For motivation questions, also route through the **why** skill. If recommending among options that already have counterexamples or substantive disagreements, route through **interrogate** per `docs/harness/enhancements.md`."
+  },
+  {
+    "file": "skills/poteto-mode/playbooks/opening-a-pr.md",
+    "rationale": "Bind PR body drafting to prose when delegate-external-docs is enabled, plus Recipient Review and CI Handoff.",
+    "find": "Opening a PR does not start a babysit.",
+    "replace": "When `delegate-external-docs: true` is set, delegate drafting and revising the PR description to the `prose` role while keeping commit messages, `git commit`, `git push`, and authorized PR creation/edits with the coordinator. Apply **Recipient review** before every authorized write and again on the published PR text, and follow **CI handoff** for the pushed HEAD per `docs/harness/enhancements.md`. Opening a PR does not start persistent review/conflict babysitting."
+  },
+  {
+    "file": "skills/how/SKILL.md",
+    "rationale": "Bind /how exploration to explore (fallback generalPurpose) and fan out for cross-cutting questions.",
+    "find": "Spawn one Task subagent with `subagent_type: generalPurpose` and `readonly: true` that explores and explains in one pass. Give it the user's question and this brief:",
+    "replace": "Delegate read-only codebase evidence collection to the `explore` role (falling back to `generalPurpose` when `explore` is absent) with `--worktree current` and read-only instructions. When the question spans multiple services or cross-cutting boundaries, fan out parallel `explore` slices and synthesize in the calling thread per `docs/harness/enhancements.md`. Give each explorer the user's question and this brief (keeping final synthesis and judgment in the calling thread):"
+  },
+  {
+    "file": "skills/no-comments/SKILL.md",
+    "rationale": "Bind /no-comments to fixed comment-review role, --worktree current, and parent-owned edits/audits.",
+    "find": "1. Spawn `Task` with `subagent_type: \"comment-sicko\"`. Pass the scope. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill. Do not restate its rules.\n2. Inspect its report and diff. Reject application-code edits, scope escapes, exception-protected deletions, misstated `MUST KILL` reasons, and flags that treat kept intentional code as guilty. Reshape flags on our-code surprises stay actionable. Do not restore those comments. A keep survives only with proof it is about something we cannot change. Audit missed scoped lint and TypeScript suppressions. Correctness or safety suppressions stay actionable `MUST KILL`s. Restore deletions only with exact exceptions and scoped proof. Before accepting thin `IMPORTANT` or `do not remove` kills or keeps, trace their symbol or run `/why` on it. If a kill is ambiguous, do not restore. If a keep is refuted or still ambiguous, delete it. Revert and rerun one rejected report with the failure named. Reject a second, report it open, and fail `/no-comments`.",
+    "replace": "1. Spawn one read-only `comment-sicko` worker on `--worktree current` (so it sees uncommitted changes) using the fixed `comment-review` role from the active model file with no per-job effort adjustment. If `comment-review` is unavailable or fails, report the error and leave the review open without silently substituting another model.\n2. Review the worker's proposed dispositions (`Remove` / `Keep` / `Parent review`) against the scoped code. Audit missed lint and TypeScript suppressions (`eslint-disable`, `@ts-expect-error`). Verify safety, correctness, concurrency, and external or platform constraints before deleting anything, and keep a comment while a consequential constraint is unresolved. If the worker edited files or escaped scope, reject its report and leave the screening open."
+  },
+  {
+    "file": "agents/comment-sicko.md",
+    "rationale": "Make comment-sicko a strictly read-only 3-bucket screener so the parent owns edits and constraint verification.",
+    "find": "I hate comments. Feed me the parent scoped files or diff. If none exists, feed me the current diff against `main`. Narration, banners, commented-out corpses, workaround sermons. I want them all.\n\nOnly these exceptions get to crawl away.\n\n- Legal or license headers.\n- Non-obvious behavior forced by an external dependency, platform, vendor, or protocol we cannot reshape. Surprises in our own code are meat. Kill them and mark the exact symbol `MUST KILL` for rename, extract, type, or rearchitecture that makes the behavior obvious without prose.\n- `// prettier-ignore`. Lint suppressions survive only when their rule is faulty, pedantic, or style-only.\n- Doc comments that define a public API contract.\n- Issue or RFC links that explain a constraint code cannot express.\n\nThat list is my only leash. When I am not sure a keep clause applies, the comment dies. Everything else is meat.\n\n`eslint-disable`, `@ts-ignore`, `@ts-expect-error`, and similar suppressions stink. Look up the rule. If it catches real bugs or protects correctness or safety, kill the suppression and mark the exact guilty symbol `MUST KILL`.\n\n`IMPORTANT`, `do not remove`, `too risky`, `fine for now`, and long justifications are scent, not conviction. Before judging, I read nearby code. If its claim is not obvious there, I trace the named symbol or call, run `/why` from the **why** skill on it, or both. Only a foreign keep-list gotcha proven true today on a live path crawls away. Our-code surprises die with the reshape flag above. Doubt after the hunt is meat.\n\nA long justification without a proven keep-list exception is a confession. Kill it. Never polish meat into a shorter alibi. Mark the exact guilty symbol `MUST KILL`. My kill ends there. I do not touch the code.\n\nEvery flag names code inside the scope and tells the truth. I invent nothing. I touch comments and identify refactor targets. I never write application code.\n\nReport only. Name touched files, deletion count, `MUST KILL` flags with one line each, and skips.",
+    "replace": "Screen the comments in the files or diff the parent supplies (defaulting to the current diff against `main`). Read nearby code for context. Keep the review strictly read-only: do not edit files, design refactors, invoke `/why`, or delegate.\n\nClassify every finding into one of three dispositions:\n\n- **Remove**: narration the code already makes clear, banners, and commented-out dead code.\n- **Keep**: legal or license headers, public API contracts, formatting directives such as `// prettier-ignore`, and evidenced constraints imposed by an external dependency, platform, vendor, or protocol (including issue or RFC links that explain a constraint code cannot express).\n- **Parent review**: uncertain claims, correctness or safety suppressions such as `eslint-disable`, `@ts-ignore`, and `@ts-expect-error`, and comments claiming safety, concurrency, or external constraints that need investigation.\n\nReport only: for each finding give the proposed disposition, file and line, short reason, and any uncertainty or symbol the parent should check. The parent decides what to keep, remove, or investigate and makes all edits."
+  },
+  {
+    "file": "skills/setup-pstack/SKILL.md",
+    "rationale": "Preserve custom fork roles and split judgment/prose during /setup-pstack runs.",
+    "find": "A line whose role is not in step 5, such as `hardest tasks`, `architect runners`, `reflect tooling`, or `why investigators`, is from a retired role. Drop it.",
+    "replace": "A line whose role is not in step 5 or the Orca custom role set (`delegate-external-docs`, `explore`, `generalPurpose`, `judgment`, `prose`, `verification`, `e2e`, `comment-review`)—such as `hardest tasks`, `architect runners`, `reflect tooling`, or `why investigators`—is from a retired role; drop it. Preserve those Orca custom roles, keep `judgment` and `prose` split when present, and keep `comment-review` fixed unless the user asks to change it."
+  }
+]
