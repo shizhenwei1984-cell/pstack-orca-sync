@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 const TREE = join(dirname(fileURLToPath(import.meta.url)), 'tree')
 const MARKER = '.pstack-orca-sync.json'
 const MODELS_FILE = 'pstack-models.md'
+const DEFAULT_MODELS = join(dirname(fileURLToPath(import.meta.url)), 'adapter', MODELS_FILE)
 const CODEX_POLICY = join('agents', 'openai.yaml')
 
 // Same global skill folders Orca's own skill installer uses for these agents.
@@ -71,11 +72,13 @@ This is a stub. pstack is installed at \`${root}\`.
 `
 }
 
-export function install({ home = homedir(), tree = TREE, dryRun = false } = {}) {
+export function install({ home = homedir(), tree = TREE, defaultModels = DEFAULT_MODELS, dryRun = false } = {}) {
   home = resolve(home)
   const target = pstackHome(home)
   const version = readFileSync(join(tree, 'VERSION'), 'utf8').trim()
   const skills = readdirSync(join(tree, 'skills'))
+  const modelsTarget = join(target, MODELS_FILE)
+  const shouldSeedModels = Boolean(defaultModels) && entryKind(modelsTarget) === 'none' && entryKind(defaultModels) === 'file'
   if (!dryRun) {
     mkdirSync(target, { recursive: true })
     // Why entry by entry: the user's model choices live beside these and must survive a copy that fails halfway.
@@ -84,6 +87,7 @@ export function install({ home = homedir(), tree = TREE, dryRun = false } = {}) 
       rmSync(join(target, name), { recursive: true, force: true })
       cpSync(join(tree, name), join(target, name), { recursive: true })
     }
+    if (shouldSeedModels) cpSync(defaultModels, modelsTarget)
   }
   const agents = []
   for (const { agent, agentHome, skills: root, codexPolicy } of agentRoots(home)) {
@@ -132,7 +136,7 @@ export function install({ home = homedir(), tree = TREE, dryRun = false } = {}) 
     cpSync(join(tree, 'VERSION'), pendingVersion)
     renameSync(pendingVersion, join(target, 'VERSION'))
   }
-  return { home: target, version, dryRun, agents }
+  return { home: target, version, dryRun, seededModels: shouldSeedModels, agents }
 }
 
 export function refreshInstalled({ home = homedir(), tree = TREE } = {}) {
@@ -201,6 +205,7 @@ export function summarize(result) {
     else if (entry.skipped?.length) lines.push(`${entry.agent}: ${entry.placed} skills, kept your own ${entry.skipped.join(', ')}`)
     else lines.push(`${entry.agent}: ${entry.placed} skills`)
   }
+  if (result.seededModels) lines.push(`${result.dryRun ? 'would seed' : 'seeded'} default model choices: ${join(result.home, MODELS_FILE)}`)
   if (result.keptModels) lines.push(`kept your model choices: ${join(result.home, MODELS_FILE)}`)
   return lines.join('\n')
 }

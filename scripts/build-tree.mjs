@@ -31,6 +31,9 @@ const SKILLS = join(PSTACK, "skills");
 const OUT = join(ROOT, "tree");
 const ADAPTER = "docs/harness/orca.md";
 const ADAPTER_SOURCE = join(ROOT, "adapter", "orca.md");
+const ENHANCEMENTS = "docs/harness/enhancements.md";
+const ENHANCEMENTS_SOURCE = join(ROOT, "adapter", "enhancements.md");
+const POTETO_OVERLAY_DIR = join(ROOT, "adapter", "poteto-mode");
 const GUIDE = "docs/guide";
 const GITHUB = "https://github.com/cursor/plugins";
 const LINK = /\]\(([^)\s]+)\)/g;
@@ -72,7 +75,7 @@ const SKILL_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
-    if (name === ".DS_Store" || name === "node_modules") return [];
+    if (name === ".DS_Store" || name === "node_modules" || name === "__pycache__") return [];
     const path = join(dir, name);
     return statSync(path).isDirectory() ? walk(path) : [path];
   });
@@ -133,6 +136,19 @@ function render() {
     copies.map((path) => [rel(path), path]).filter(([name]) => !LEFT_OUT.some((prefix) => name.startsWith(prefix))).map(([name, path]) => [name, readFileSync(path)]),
   );
   files.set(ADAPTER, Buffer.from(adapter));
+  if (existsSync(ENHANCEMENTS_SOURCE)) {
+    files.set(ENHANCEMENTS, readFileSync(ENHANCEMENTS_SOURCE));
+  }
+  if (existsSync(POTETO_OVERLAY_DIR)) {
+    for (const path of walk(POTETO_OVERLAY_DIR)) {
+      const target = `skills/poteto-mode/${relative(POTETO_OVERLAY_DIR, path).split("\\").join("/")}`;
+      if (files.has(target)) {
+        console.log(`FAIL overlay ${target} collides with upstream pstack`);
+        process.exit(1);
+      }
+      files.set(target, readFileSync(path));
+    }
+  }
   files.set("LICENSE", readFileSync(join(PSTACK, "LICENSE")));
   const line =
     `In Orca, read [the Orca adapter](../../${ADAPTER}) once per session before you follow this skill. ` +
