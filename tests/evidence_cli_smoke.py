@@ -10,7 +10,7 @@ import sys
 import tempfile
 import time
 
-from evidence_test_support import assert_darwin_identity, remove_tree
+from evidence_test_support import assert_darwin_identity, expected_child_python_argv, remove_tree
 
 
 PLUGIN = Path(__file__).resolve().parents[1] / 'tree'
@@ -143,7 +143,7 @@ def smoke(paths):
             assert child.stdout.readline().rstrip() == b'ready'
             process = load(Path(paths['validation'])).read_local_process(child.pid)
             if sys.platform == 'darwin':
-                assert process['argv'] == argv, process
+                assert process['argv'] == expected_child_python_argv(argv, child.pid), process
                 assert_darwin_identity(process, earliest, latest)
             candidate = paths['candidate']
             preflight = {'candidate': 'fixed', 'source_mode': 'local',
