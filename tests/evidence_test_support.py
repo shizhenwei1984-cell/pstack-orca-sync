@@ -10,6 +10,14 @@ import sys
 WINDOWS = sys.platform == 'win32'
 
 
+def expected_child_python_argv(argv, pid):
+    if sys.platform != 'darwin':
+        return list(argv)
+    output = subprocess.check_output(['/bin/ps', '-p', str(pid), '-o', 'comm='])
+    observed = output[:-1] if output.endswith(b'\n') else output
+    return [os.fsdecode(observed), *argv[1:]]
+
+
 def assert_darwin_identity(process, earliest_ns, latest_ns):
     boot = subprocess.check_output(['/usr/sbin/sysctl', '-n', 'kern.bootsessionuuid'],
                                    encoding='ascii').strip()
