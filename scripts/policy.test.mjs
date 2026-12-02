@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync,
+  readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, relative } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
@@ -24,6 +27,13 @@ test('adapter overlays match tree copies byte for byte', () => {
     readFileSync(join(ROOT, 'tree', 'docs', 'harness', 'enhancements.md'), 'utf8'),
   )
   const overlayDir = join(ROOT, 'adapter', 'poteto-mode')
+  for (const rel of [
+    'scripts/design_preflight.py',
+    'scripts/pre_pr_gate.py',
+    'references/preflight-and-pr-gates.md',
+  ]) {
+    assert.ok(existsSync(join(overlayDir, rel)), `missing adapter overlay ${rel}`)
+  }
   const overlayFiles = walk(overlayDir)
   assert.ok(overlayFiles.length >= 6, 'expected poteto-mode overlay scripts and references')
   for (const source of overlayFiles) {
@@ -88,6 +98,8 @@ test('fork model defaults and policy invariants are present', () => {
     'task_evidence.py',
     'guarded_document.py',
     'validation-evidence.py',
+    'design_preflight.py',
+    'pre_pr_gate.py',
   ]) {
     assert.ok(enhancements.includes(phrase), `adapter/enhancements.md missing: ${phrase}`)
   }
@@ -95,7 +107,7 @@ test('fork model defaults and policy invariants are present', () => {
 
 test('every build-time rewrite in adapter/rewrites.json is applied to tree/', () => {
   const rewrites = JSON.parse(readFileSync(join(ROOT, 'adapter', 'rewrites.json'), 'utf8'))
-  assert.ok(Array.isArray(rewrites) && rewrites.length >= 14, 'expected strong-binding rewrites')
+  assert.ok(Array.isArray(rewrites) && rewrites.length >= 18, 'expected strong-binding rewrites')
   for (const [index, entry] of rewrites.entries()) {
     assert.ok(entry.file && entry.find && entry.replace, `rewrite #${index + 1} missing required fields`)
     const target = join(ROOT, 'tree', entry.file)
@@ -106,4 +118,53 @@ test('every build-time rewrite in adapter/rewrites.json is applied to tree/', ()
       assert.ok(!text.includes(entry.find), `rewrite #${index + 1} (${entry.file}) still has unreplaced find text`)
     }
   }
+})
+
+test('building and checking the tree uses Git executable modes', { skip: process.platform === 'win32' }, async (t) => {
+  const fixture = mkdtempSync(join(tmpdir(), 'pstack-tree-mode-'))
+  t.after(() => rmSync(fixture, { recursive: true, force: true }))
+  function make(path, content = '') {
+    const target = join(fixture, path)
+    mkdirSync(dirname(target), { recursive: true })
+    writeFileSync(target, content)
+    return target
+  }
+  const script = make('fork/scripts/build-tree.mjs')
+  copyFileSync(join(ROOT, 'scripts', 'build-tree.mjs'), script)
+  make('fork/adapter/orca.md')
+  const executable = make('fork/adapter/poteto-mode/scripts/gate.py', '#!/usr/bin/env python3\n')
+  chmodSync(executable, 0o755)
+  make('cursor/pstack/skills/poteto-mode/SKILL.md', '---\nname: poteto-mode\n---\n# Poteto mode\n')
+  mkdirSync(join(fixture, 'cursor/pstack/agents'), { recursive: true })
+  make('cursor/pstack/docs/guide/index.md')
+  make('cursor/pstack/README.md')
+  make('cursor/pstack/LICENSE')
+  make('cursor/pstack/plugin.json', '{"version":"0.0.0"}')
+  make('cursor/cursor-team-kit/skills/deslop/SKILL.md')
+  make('cursor/cursor-team-kit/LICENSE')
+  make('matt/LICENSE')
+  for (const name of [
+    'productivity/grilling', 'productivity/writing-for-agents', 'engineering/diagnosing-bugs',
+    'engineering/research', 'engineering/wizard',
+  ]) {
+    make(`matt/skills/${name}/SKILL.md`)
+  }
+  const repos = ['cursor', 'matt'].map((name) => join(fixture, name))
+  for (const path of repos) {
+    execFileSync('git', ['-C', path, 'init', '-q'])
+    execFileSync('git', ['-C', path, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
+      '-c', 'commit.gpgsign=false', 'commit', '-qm', 'fixture', '--allow-empty'])
+  }
+  execFileSync(process.execPath, [script, ...repos])
+  const generated = join(fixture, 'fork/tree/skills/poteto-mode/scripts/gate.py')
+  assert.equal(statSync(generated).mode & 0o777, 0o755)
+  const check = () => execFileSync(process.execPath, [script, ...repos, '--check'], { encoding: 'utf8' })
+  await t.test('different permission bits with the same executability pass', () => {
+    chmodSync(executable, 0o775)
+    assert.match(check(), /tree\/ is up to date/)
+  })
+  await t.test('stale executable bit on a non-executable overlay fails', () => {
+    chmodSync(executable, 0o644)
+    assert.throws(check, (error) => error.status === 1 && error.stdout.includes('gate.py'))
+  })
 })

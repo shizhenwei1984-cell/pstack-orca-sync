@@ -2,7 +2,7 @@
 
 **You own the design. Plan, review, verify.** Delegate implementation. Stay in the lead.
 
-1. Trace the affected subsystem. Delegate read-only source, log, trace, and commit evidence collection to the `explore` worker when configured, then synthesize and own the design in the calling thread.
+1. Trace the affected subsystem. Delegate read-only source, log, trace, and commit evidence collection to the `explore` worker when configured, then synthesize and own the design in the calling thread. For multi-forge work, run the active-host check in [Preflight and PR gates](../references/preflight-and-pr-gates.md). Before proposing a defensive fallback schema, inspect the real data distribution for the values and omissions it would handle.
 2. `architect` for the shape.
 3. Write the throughput checkpoint as four todo items. A dimension that genuinely does not apply (single file, no fan-out) keeps its item with `n/a: <reason>` rather than being dropped:
    - **Blocking first steps.** Gates run before fan-out.
@@ -13,7 +13,7 @@
 5. Verify on the matching surface. "Inconclusive" or wrong-surface is not a pass. Flag it. When E2E acceptance applies and `e2e` is configured, hand off the finished revision, scenarios, and pass criteria to a fresh `e2e` worker; for non-E2E independent verification, use a fresh `verification` worker (falling back to `swarm workers`).
 6. Rebase into small, ordered commits. Stack follow-ups.
    Use the **sequence-verifiable-units** principle skill, building, verifying, and committing each small unit before the next.
-7. If the design is contested, `interrogate` before shipping.
+7. If the design is contested, run `interrogate` before shipping. For multi-repo, security, access-control, or API contract changes, also run independent review before Opening a PR with at least one fresh reviewer on a different model or vendor. Use the interrogate probes and record their outcomes with a review receipt for the final HEAD per [Preflight and PR gates](../references/preflight-and-pr-gates.md).
 8. Run **Opening a PR**.
 
 Code-coupled work (one feature, one migration) goes to a single owner with the checkpoint inline. That owner fans out internally after the blocking phase. Parent-level fan-out is for slices that produce independent artifacts (audits, cross-subsystem investigations, competing experiments). Rewrite the checkpoint at phase boundaries. Spawn a fresh owner rather than chaining interrupts.

@@ -4,7 +4,7 @@
 // Usage: node scripts/build-tree.mjs <cursor-plugins-checkout> <mattpocock-skills-checkout> [--check]
 
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, posix, relative, resolve as resolvePath } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -136,6 +136,7 @@ function render() {
   const files = new Map(
     copies.map((path) => [rel(path), path]).filter(([name]) => !LEFT_OUT.some((prefix) => name.startsWith(prefix))).map(([name, path]) => [name, readFileSync(path)]),
   );
+  const executableFiles = new Set();
   files.set(ADAPTER, Buffer.from(adapter));
   if (existsSync(ENHANCEMENTS_SOURCE)) {
     files.set(ENHANCEMENTS, readFileSync(ENHANCEMENTS_SOURCE));
@@ -148,6 +149,8 @@ function render() {
         process.exit(1);
       }
       files.set(target, readFileSync(path));
+      const isExec = process.platform !== "win32" && Boolean(statSync(path).mode & 0o111);
+      if (isExec) executableFiles.add(target);
     }
   }
   files.set("LICENSE", readFileSync(join(PSTACK, "LICENSE")));
@@ -208,10 +211,10 @@ function render() {
   }
   files.set("LICENSE.cursor-team-kit", readFileSync(join(SOURCE, "cursor-team-kit", "LICENSE")));
   files.set("VERSION", Buffer.from(`pstack ${version}\ncursor/plugins ${head(SOURCE)}\nmattpocock/skills ${head(MATT)}\n`));
-  return files;
+  return { files, executableFiles };
 }
 
-const files = render();
+const { files, executableFiles } = render();
 const dangling = [];
 for (const [path, bytes] of files) {
   if (!path.endsWith(".md") || path === ADAPTER) continue;
@@ -227,7 +230,8 @@ if (process.argv.includes("--check")) {
   const onDisk = new Map(existsSync(OUT) ? walk(OUT).map((path) => [relative(OUT, path).split("\\").join("/"), readFileSync(path)]) : []);
   const drifted = [...new Set([...files.keys(), ...onDisk.keys()])].sort().filter((path) => {
     const [want, have] = [files.get(path), onDisk.get(path)];
-    return !want || !have || !want.equals(have);
+    return !want || !have || !want.equals(have) || (process.platform !== "win32" &&
+      Boolean(statSync(join(OUT, path)).mode & 0o111) !== executableFiles.has(path));
   });
   for (const path of drifted.slice(0, 20)) console.log(`tree/${path}`);
   if (drifted.length > 0) {
@@ -238,8 +242,10 @@ if (process.argv.includes("--check")) {
 } else {
   rmSync(OUT, { recursive: true, force: true });
   for (const [path, bytes] of files) {
-    mkdirSync(dirname(join(OUT, path)), { recursive: true });
-    writeFileSync(join(OUT, path), bytes);
+    const target = join(OUT, path);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, bytes);
+    if (executableFiles.has(path)) chmodSync(target, 0o755);
   }
   const wrapped = [...classes.values()].filter(({ wrap }) => wrap).length;
   console.log(`${skills.length} pstack skills, ${MATT_SKILLS.length} mattpocock skills, ${TEAM_KIT_SKILLS.length} cursor-team-kit skill, ${wrapped} SKILL.md files with the adapter line, ${files.size} files`);

@@ -38,6 +38,7 @@ For a behavior-preserving refactor, keep a characterization test green throughou
   - For fixes whose scope varies by request type or permission domain, trace runtime receivers, actual method ownership, cross-class helpers, and trusted request-classification sources rather than substituting class names for call evidence. Check whether a request-routing intermediate hook exists before modifying a shared global component or patching every leaf.
   - For multi-stage parsing, query building, or code generation, label each stage's output in the next call as a plain value, replacement value, or re-interpreted template/query/code argument. Document injected environment data, the next interpretation point, and request-local vs. cross-request cache scope.
 - **Contested recommendations and blast-radius routing.** When asked to recommend among options that already have counterexamples, blockers, or substantive disagreements, route through **interrogate** to test disputes before synthesizing (plain factual questions stay on Investigation). Until that review completes, label any recommendation provisional with its missing verification. Route impact, regression-scope, and shared-component compatibility questions to **blast-radius**.
+- **Design handoff.** Before fixing the PR boundaries of a design, run `design_preflight.py` for trunk drift, active forge hosts, route coverage, and outbound callers. During `interrogate`, challenge design premises, probe lifecycle hooks that early responses may skip, and check adjacent routes.
 
 ## Bug fixes, security regressions, and multi-stage TDD
 
@@ -50,6 +51,7 @@ For a behavior-preserving refactor, keep a characterization test green throughou
 ## Pull requests, recipient review, and CI handoff
 
 - **External technical docs and decision reports.** Follow [External documentation](orca.md#external-documentation) and apply [Recipient review](#recipient-review) from the first draft. When a document presents current decision state, update superseded paragraphs in place while preserving confirmed facts, responsibilities, and acceptance boundaries; keep internal debate and round logs in the internal trail unless history or a named author is explicitly requested.
+- **Gate before PR creation.** Run `pre_pr_gate.py check` before `gh pr create`. For multi-repo, security, access-control, or API contract changes, require a HEAD-bound independent review receipt with the premise, lifecycle, and adjacent-route probes. Review symlink paths flagged by the gate. Pass applicable formatter and schema commands and supply contract evidence when the diff adds nullable API or schema types.
 
 ### Recipient review
 
@@ -78,3 +80,4 @@ Use these Python 3.10+ stdlib helpers under `<pstack>/skills/poteto-mode/scripts
 - **[task-evidence.md](../../skills/poteto-mode/references/task-evidence.md)** (`task_evidence.py`, backed by `evidence_fs.py`): preserve raw outputs, command/exit, environment, and harness substitutions before worktree cleanup (`preserve`), inspect integrity/readiness/reuse (`check`), render paired `summary.md` and `cases.md` from one pinned snapshot (`render`), and verify public outgoing link bytes (`publication`).
 - **[validation-evidence.md](../../skills/poteto-mode/references/validation-evidence.md)** (`validation-evidence.py`): bounded `literal-files-v1` fixture-route prep (`fixture-plan`, `fixture`), candidate source/process `preflight`, and sealed `summary`.
 - **`guarded_document.py`** (invoked standalone via `propose` / `promote` / `recover`, or via `task_evidence.py render --document-state ...`): retain proposals and byte diffs for reviewed documents without overwriting edited text in place; require hash-bound `replace` or manual `merge` under `--single-writer`.
+- **[Preflight and PR gates](../../skills/poteto-mode/references/preflight-and-pr-gates.md)** (`design_preflight.py`, `pre_pr_gate.py`) cover design boundaries before planning and review and diff hygiene before opening a PR. Keep the preflight report and HEAD-bound receipt with the task evidence.
