@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "id": "shizhenwei1984-cell.pstack",
+  "name": "pstack Swarm",
+  "version": "0.1.0",
+  "description": "Prepares a pstack swarm coordinator prompt in Octopus from an explicit user action and launches it on the GUI surface when the host supports launchOnSurface; older hosts use a manual GUI paste path.",
+  "publisher": "shizhenwei1984-cell",
+  "license": "MIT",
+  "engines": {
+    "api": 0
+  },
+  "main": "src/main.mjs",
+  "permissions": {
+    "clipboard": [
+      "write"
+    ],
+    "agents": [
+      "launch"
+    ]
+  },
+  "contributes": {
+    "commands": [
+      {
+        "id": "shizhenwei1984-cell.pstack.openSwarm",
+        "title": "Open pstack Swarm"
+      }
+    ],
+    "views": [
+      {
+        "id": "shizhenwei1984-cell.pstack.swarm",
+        "title": "pstack Swarm",
+        "launcher": true,
+        "singleton": "project",
+        "restore": true
+      }
+    ],
+    "configuration": {
+      "properties": {
+        "shizhenwei1984-cell.pstack.coordinatorAgent": {
+          "type": "string",
+          "label": "Coordinator agent",
+          "description": "Agent id used for the swarm coordinator.",
+          "default": "devin"
+        },
+        "shizhenwei1984-cell.pstack.coordinatorModel": {
+          "type": "string",
+          "label": "Coordinator model",
+          "description": "Model id passed to the coordinator agent (Devin ACP uses the SWE-2.1 family id swe-2-1-medium paired with separate effort).",
+          "default": "swe-2-1-medium"
+        },
+        "shizhenwei1984-cell.pstack.coordinatorEffort": {
+          "type": "string",
+          "label": "Coordinator effort",
+          "description": "Optional reasoning effort (ACP thought_level for Devin) passed to the coordinator. Empty omits the effort option.",
+          "default": "xhigh"
+        },
+        "shizhenwei1984-cell.pstack.workerAgent": {
+          "type": "string",
+          "label": "Worker agent",
+          "description": "Agent id the coordinator is instructed to use for workers.",
+          "default": "devin"
+        },
+        "shizhenwei1984-cell.pstack.workerModel": {
+          "type": "string",
+          "label": "Worker model",
+          "description": "Model id the coordinator is instructed to use for workers (Devin ACP uses the SWE-2.1 family id swe-2-1-medium paired with separate effort).",
+          "default": "swe-2-1-medium"
+        },
+        "shizhenwei1984-cell.pstack.workerEffort": {
+          "type": "string",
+          "label": "Worker effort",
+          "description": "Optional reasoning effort (ACP thought_level for Devin) the coordinator is instructed to use for workers. Empty omits it.",
+          "default": "xhigh"
+        },
+        "shizhenwei1984-cell.pstack.workerCount": {
+          "type": "number",
+          "label": "Default worker count",
+          "description": "Initial worker count shown in the swarm launcher; the launcher allows 1 to 4 workers.",
+          "default": 3
+        },
+        "shizhenwei1984-cell.pstack.workerIsolation": {
+          "type": "enum",
+          "label": "Worker isolation",
+          "description": "Isolation mode the coordinator is instructed to request for delegated workers.",
+          "default": "worktree",
+          "options": ["worktree", "shared", "read_only"]
+        }
+      }
+    }
+  }
+}

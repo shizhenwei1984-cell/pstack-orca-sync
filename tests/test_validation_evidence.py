@@ -13,7 +13,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from evidence_test_support import assert_darwin_identity, link_directory, link_file
+from evidence_test_support import assert_darwin_identity, expected_child_python_argv, link_directory, link_file
 
 SCRIPT = Path(__file__).resolve().parents[1] / 'tree/skills/poteto-mode/scripts/validation-evidence.py'
 
@@ -258,7 +258,7 @@ class EvidenceTests(unittest.TestCase):
                     key = 'creation_filetime'
                     wrong = str(int(proc[key]) + 1)
                 else:
-                    self.assertEqual(proc['argv'], argv)
+                    self.assertEqual(proc['argv'], expected_child_python_argv(argv, child.pid))
                     if sys.platform == 'darwin':
                         assert_darwin_identity(proc, earliest, latest)
                     key = 'start_sec' if sys.platform == 'darwin' else 'start_ticks'
