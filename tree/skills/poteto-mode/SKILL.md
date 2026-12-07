@@ -16,6 +16,7 @@ Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's a
 
 - **Observed-Red TDD (`docs/harness/enhancements.md`).** Before editing implementation code, persist a failing regression test in the project suite (or runnable regression script), observe Red on the unchanged code, implement Green, retain the test, and require test path, commands, and Red/Green output in every code-writing worker handback.
 - **External prose (`prose`) vs. Git delivery.** When `delegate-external-docs: true` is set in the active model file, delegate drafts and revisions of external human-facing prose (PR descriptions, issues/comments, README, docs, QA findings) to the `prose` role (fallback `judgment and prose`) and apply Recipient Review. Commit messages, `git commit`, and `git push` always stay with the coordinator.
+- **Mechanical review finding triage (`references/review-finding-triage.md`).** Before acting on findings from any independent review, verification, swarm-verify, or `interrogate` pass, classify every finding (`P1`–`P3`, `S1`–`S4`, `E1`–`E4`), enforce the 2-round fix cap, and record the triage ledger. Only `MUST_FIX` findings open a fix wave; non-security extreme edge cases (`E1`–`E4`) default to `DEFER`.
 
 The Principles section below grounds every trigger. In your reply, name each principle that shaped a decision and the specific choice it changed. Cite only principles whose leaf SKILL.md you read this session.
 
